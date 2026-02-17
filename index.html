@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Security – alterDomus</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ad-red: #e8341a;
+    --teal: #1a6b73;
+    --teal-light: #e8f4f5;
+    --teal-mid: #2d8e98;
+    --navy: #0d2233;
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f1f4;
+    --border: #e2e4ea;
+    --text: #1a1f2e;
+    --text-muted: #6b7280;
+    --text-inv: #ffffff;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 12px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1621;
+    --surface: #1a2535;
+    --surface2: #243041;
+    --border: #2d3d54;
+    --text: #e8ecf4;
+    --text-muted: #8896aa;
+    --teal-light: #1a3040;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background var(--transition), color var(--transition);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: #1c1c1e;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 20px;
+    height: 44px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .topbar-logo span { color: var(--ad-red); }
+  .topbar-search {
+    flex: 1; max-width: 340px; margin: 0 auto;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px; display: flex; align-items: center; gap: 6px;
+    padding: 0 10px; height: 26px;
+  }
+  .topbar-search input { background: none; border: none; outline: none; color: #fff; font-size: 12px; flex: 1; }
+  .topbar-search input::placeholder { color: rgba(255,255,255,0.5); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .avatar { width: 28px; height: 28px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .icon-btn { background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 16px; padding: 4px; border-radius: 4px; transition: color var(--transition), background var(--transition); }
+  .icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+  /* ── SITE NAV ── */
+  .sitenav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 20px; height: 52px;
+    transition: background var(--transition), border-color var(--transition);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .sitenav-brand { display: flex; align-items: center; gap: 8px; margin-right: 28px; }
+  .sitenav-brand svg { color: var(--teal); }
+  .sitenav-brand span { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
+  .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; }
+  .nav-link {
+    padding: 0 14px; height: 52px; display: flex; align-items: center;
+    font-size: 14px; font-weight: 500; color: var(--text-muted);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color var(--transition), border-color var(--transition);
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--text); }
+  .nav-link.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .dark-toggle {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; width: 44px; height: 24px; cursor: pointer;
+    position: relative; transition: background var(--transition);
+    flex-shrink: 0;
+  }
+  .dark-toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; background: var(--teal);
+    border-radius: 50%; transition: transform var(--transition);
+  }
+  [data-theme="dark"] .dark-toggle { background: var(--teal); }
+  [data-theme="dark"] .dark-toggle::after { transform: translateX(20px); background: #fff; }
+  .theme-label { font-size: 12px; color: var(--text-muted); }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0d2233 0%, #1a6b73 60%, #0d3d47 100%);
+    color: #fff; padding: 56px 32px 48px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-content { max-width: 1200px; margin: 0 auto; position: relative; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; }
+  .hero p { font-size: 16px; opacity: 0.75; max-width: 520px; }
+  .hero-badges { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .badge.alert { background: rgba(232,52,26,0.3); border-color: rgba(232,52,26,0.5); }
+
+  /* ── ANNOUNCEMENT BANNER ── */
+  .announcement {
+    background: linear-gradient(90deg, #e8341a, #c0260f);
+    color: #fff; padding: 10px 32px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13.5px; font-weight: 500;
+  }
+  .announcement svg { flex-shrink: 0; }
+  .announcement a { color: #fff; text-decoration: underline; cursor: pointer; }
+  .announcement-close { margin-left: auto; background: none; border: none; color: #fff; cursor: pointer; font-size: 18px; opacity: 0.7; }
+  .announcement-close:hover { opacity: 1; }
+
+  /* ── LAYOUT ── */
+  .main-content { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ── ONBOARDING TOOLTIP ── */
+  .onboarding-card {
+    background: linear-gradient(135deg, var(--teal), var(--teal-mid));
+    color: #fff; border-radius: var(--radius); padding: 18px 24px;
+    display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+    position: relative; overflow: hidden;
+  }
+  .onboarding-card::after {
+    content: ''; position: absolute; right: -20px; top: -20px;
+    width: 100px; height: 100px; background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+  .onboarding-icon { font-size: 28px; flex-shrink: 0; }
+  .onboarding-text h3 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .onboarding-text p { font-size: 13px; opacity: 0.85; }
+  .onboarding-steps { display: flex; gap: 8px; margin-left: auto; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; }
+  .step-dot.active { background: #fff; }
+  .onboarding-close { background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 18px; position: absolute; top: 10px; right: 14px; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  @media(max-width: 900px) { .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow); transition: box-shadow var(--transition), border-color var(--transition), background var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); border-color: var(--teal-mid); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card-title-icon { font-size: 16px; }
+  .see-all { font-size: 12px; color: var(--teal); cursor: pointer; font-weight: 500; }
+  .see-all:hover { text-decoration: underline; }
+
+  /* ── QUICK LINKS ── */
+  .quick-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .quick-link-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 10px; text-align: center;
+    cursor: pointer; transition: all var(--transition);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .quick-link-btn:hover { background: var(--teal-light); border-color: var(--teal); transform: translateY(-2px); }
+  .quick-link-btn .ql-icon { font-size: 20px; }
+  .quick-link-btn span { font-size: 11.5px; font-weight: 500; color: var(--text); }
+
+  /* ── TEAM LINKS ── */
+  .team-link {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all var(--transition);
+    margin-bottom: 8px;
+  }
+  .team-link:last-child { margin-bottom: 0; }
+  .team-link:hover { background: var(--teal-light); border-color: var(--teal); }
+  .team-link-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .team-link-info { flex: 1; }
+  .team-link-name { font-size: 13px; font-weight: 600; }
+  .team-link-role { font-size: 11px; color: var(--text-muted); }
+  .team-link-arrow { color: var(--teal); font-size: 14px; }
+
+  /* ── NEWS ── */
+  .news-item {
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 14px; cursor: pointer; transition: opacity var(--transition);
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-item:hover { opacity: 0.75; }
+  .news-img { width: 64px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .news-body .news-tag { font-size: 10px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .news-body .news-title { font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .news-body .news-date { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ── THREAT REPORTS ── */
+  .threat-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+    transition: all var(--transition);
+  }
+  .threat-item:last-child { margin-bottom: 0; }
+  .threat-item:hover { border-color: var(--ad-red); background: rgba(232,52,26,0.05); }
+  .threat-severity { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .threat-severity.high { background: #ef4444; }
+  .threat-severity.medium { background: #f59e0b; }
+  .threat-severity.low { background: #22c55e; }
+  .threat-info { flex: 1; }
+  .threat-name { font-size: 13px; font-weight: 600; }
+  .threat-date { font-size: 11px; color: var(--text-muted); }
+  .threat-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .threat-badge.high { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .threat-badge.medium { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .threat-badge.low { background: rgba(34,197,94,0.15); color: #22c55e; }
+
+  /* ── SECTION HEADING ── */
+  .section-heading {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+    color: var(--text); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-heading::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── KNOWLEDGE BASE ── */
+  .kb-search {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .kb-search input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color var(--transition);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .kb-search input:focus { border-color: var(--teal); }
+  .kb-filter-btn {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0 14px; cursor: pointer; color: var(--text-muted); font-size: 13px;
+    display: flex; align-items: center; gap: 6px; transition: all var(--transition);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .kb-filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .kb-filter-btn.active { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+  .kb-filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .kb-tag {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; cursor: pointer;
+    transition: all var(--transition); color: var(--text-muted);
+  }
+  .kb-tag:hover, .kb-tag.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .kb-article {
+    display: flex; align-items: center; gap: 14px; padding: 13px 0;
+    border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: opacity var(--transition);
+  }
+  .kb-article:last-child { border-bottom: none; }
+  .kb-article:hover { opacity: 0.75; }
+  .kb-article-icon { width: 36px; height: 36px; background: var(--teal-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .kb-article-body { flex: 1; }
+  .kb-article-title { font-size: 13.5px; font-weight: 600; }
+  .kb-article-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .kb-article-star { background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-muted); transition: color var(--transition); }
+  .kb-article-star.starred { color: #f59e0b; }
+  .kb-article-star:hover { color: #f59e0b; }
+
+  /* ── FAVOURITES ── */
+  .fav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 0;
+    border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .fav-item:last-child { border-bottom: none; }
+  .fav-icon { color: #f59e0b; font-size: 14px; }
+  .fav-label { font-size: 13px; font-weight: 500; flex: 1; }
+  .fav-type { font-size: 10px; color: var(--text-muted); background: var(--surface2); padding: 2px 7px; border-radius: 10px; }
+
+  /* ── CYBER PILLARS ── */
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .pillar-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 16px; text-align: center;
+    cursor: pointer; transition: all var(--transition);
+    border-top: 3px solid transparent;
+  }
+  .pillar-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .pillar-card.p1 { border-top-color: #3b82f6; }
+  .pillar-card.p2 { border-top-color: #22c55e; }
+  .pillar-card.p3 { border-top-color: #f59e0b; }
+  .pillar-card.p4 { border-top-color: #ef4444; }
+  .pillar-card.p5 { border-top-color: #a855f7; }
+  .pillar-card.p6 { border-top-color: #14b8a6; }
+  .pillar-emoji { font-size: 28px; margin-bottom: 8px; }
+  .pillar-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .pillar-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ── PREVENTIVE MEASURES ── */
+  .prev-item {
+    display: flex; align-items: flex-start; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .prev-item:last-child { border-bottom: none; }
+  .prev-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .prev-icon.blue { background: rgba(59,130,246,0.12); }
+  .prev-icon.green { background: rgba(34,197,94,0.12); }
+  .prev-icon.orange { background: rgba(245,158,11,0.12); }
+  .prev-icon.red { background: rgba(239,68,68,0.12); }
+  .prev-body h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+  .prev-body p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .prev-status { margin-left: auto; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; white-space: nowrap; }
+  .prev-status.done { background: rgba(34,197,94,0.12); color: #22c55e; }
+  .prev-status.todo { background: rgba(245,158,11,0.1); color: #f59e0b; }
+
+  /* ── CLOCKS ── */
+  .clocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .clock-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px;
+    transition: background var(--transition);
+  }
+  .clock-city { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .clock-time { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+  .clock-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── ROLES SECTION ── */
+  .role-row {
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 12px;
+    align-items: start; padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .role-row:last-child { border-bottom: none; }
+  .role-title { font-size: 13px; font-weight: 700; color: var(--teal); }
+  .role-desc { font-size: 13px; color: var(--text-muted); }
+  .role-btn { background: var(--teal-light); color: var(--teal); border: 1px solid var(--teal); border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; white-space: nowrap; transition: all var(--transition); font-family: 'DM Sans', sans-serif; }
+  .role-btn:hover { background: var(--teal); color: #fff; }
+
+  /* ── FEEDBACK FOOTER ── */
+  .feedback-section {
+    background: var(--navy); color: #fff;
+    padding: 48px 32px; margin-top: 40px;
+  }
+  [data-theme="dark"] .feedback-section { background: #0a1220; }
+  .feedback-inner { max-width: 1200px; margin: 0 auto; }
+  .feedback-inner h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .feedback-inner p { font-size: 14px; opacity: 0.6; margin-bottom: 24px; }
+  .feedback-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+  .fb-cat {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 16px 14px; cursor: pointer; text-align: center;
+    transition: all var(--transition);
+  }
+  .fb-cat:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+  .fb-cat.selected { background: rgba(26,107,115,0.5); border-color: var(--teal-mid); }
+  .fb-cat-icon { font-size: 22px; margin-bottom: 6px; }
+  .fb-cat-label { font-size: 12px; font-weight: 600; opacity: 0.9; }
+  .fb-form { display: none; }
+  .fb-form.visible { display: block; }
+  .fb-form textarea {
+    width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: 14px; color: #fff; font-size: 14px;
+    resize: vertical; min-height: 100px; outline: none;
+    font-family: 'DM Sans', sans-serif; transition: border-color var(--transition);
+  }
+  .fb-form textarea:focus { border-color: var(--teal-mid); }
+  .fb-form textarea::placeholder { color: rgba(255,255,255,0.35); }
+  .fb-submit {
+    margin-top: 12px; background: var(--teal); color: #fff; border: none;
+    border-radius: 8px; padding: 10px 24px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background var(--transition); font-family: 'DM Sans', sans-serif;
+  }
+  .fb-submit:hover { background: var(--teal-mid); }
+  .fb-footer-links { display: flex; gap: 24px; margin-top: 28px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+  .fb-footer-links a { color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; transition: color var(--transition); }
+  .fb-footer-links a:hover { color: #fff; }
+
+  /* ── PILLAR GRID ── */
+  @media(max-width: 900px) {
+    .pillars { grid-template-columns: repeat(2, 1fr); }
+    .clocks { grid-template-columns: 1fr; }
+    .feedback-cats { grid-template-columns: repeat(2, 1fr); }
+    .role-row { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .quick-links { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--teal); color: #fff; border-radius: 10px; padding: 12px 20px;
+    font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
+    transform: translateY(20px); opacity: 0; transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 500; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius); padding: 28px;
+    max-width: 480px; width: 100%; box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+  .modal h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+  .modal-close-btn { background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 9px 22px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* ── ANIM ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .card, .pillar-card, .clock-card { animation: fadeUp 0.45s ease both; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">alterDomus<span>*</span></div>
+  <div class="topbar-search">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search this site…">
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" title="Settings">⚙️</button>
+    <button class="icon-btn" title="Help">?</button>
+    <div class="avatar">DY</div>
+  </div>
+</div>
+
+<!-- SITE NAV -->
+<nav class="sitenav">
+  <div class="sitenav-brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span>Information Security</span>
+  </div>
+  <div class="nav-links">
+    <div class="nav-link active">Home</div>
+    <div class="nav-link">The Team</div>
+    <div class="nav-link">Cyber Pillars ▾</div>
+    <div class="nav-link">Roles &amp; Responsibilities</div>
+    <div class="nav-link">F.A.Q.</div>
+    <div class="nav-link">Communications ▾</div>
+    <div class="nav-link">Resources</div>
+  </div>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">🌙</span>
+    <div class="dark-toggle" id="darkToggle" onclick="toggleTheme()" title="Toggle dark mode"></div>
+  </div>
+</nav>
+
+<!-- ANNOUNCEMENT BANNER -->
+<div class="announcement" id="announcement">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+  📢 <strong>Phishing Alert:</strong> A new phishing campaign targeting finance staff is active. Do not click links from unknown senders. &nbsp;<a>Learn more →</a>
+  <button class="announcement-close" onclick="closeAnnouncement()">✕</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Global Cyber Security</h1>
+    <p>Protecting alterDomus worldwide — your hub for security policies, threat intelligence, and best practices.</p>
+    <div class="hero-badges">
+      <div class="badge">🛡️ 3 Pillars Active</div>
+      <div class="badge">📋 Policy Updated Feb 2026</div>
+      <div class="badge alert">⚠️ 2 Active Threats</div>
+      <div class="badge">🌍 Redmond · Singapore · Oslo</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- ONBOARDING TOOLTIP -->
+  <div class="onboarding-card" id="onboardingCard">
+    <div class="onboarding-icon">👋</div>
+    <div class="onboarding-text">
+      <h3>Welcome to the Information Security Portal!</h3>
+      <p>Start with the <strong>Quick Tips</strong> below, explore the <strong>Knowledge Base</strong>, and bookmark articles for easy access.</p>
+    </div>
+    <div class="onboarding-steps">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+    <button class="onboarding-close" onclick="document.getElementById('onboardingCard').style.display='none'">✕</button>
+  </div>
+
+  <!-- TOP ROW: QUICK LINKS + TEAM QUICK LINKS + THREAT REPORTS -->
+  <div class="grid-3">
+    <!-- Quick Links -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">⚡</span> Quick Access</div>
+      </div>
+      <div class="quick-links">
+        <div class="quick-link-btn"><div class="ql-icon">💡</div><span>Quick Tips</span></div>
+        <div class="quick-link-btn"><div class="ql-icon">📰</div><span>Cyber News</span></div>
+        <div class="quick-link-btn"><div class="ql-icon">📖</div><span>Glossary</span></div>
+        <div class="quick-link-btn"><div class="ql-icon">🔐</div><span>Password Mgr</span></div>
+        <div class="quick-link-btn"><div class="ql-icon">📋</div><span>Best Practices</span></div>
+        <div class="quick-link-btn"><div class="ql-icon">🛡️</div><span>Report Incident</span></div>
+      </div>
+    </div>
+
+    <!-- My Team Quick Links -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">👥</span> My Team Quick Links</div>
+        <span class="see-all" onclick="showToast('Opening team directory…')">See all</span>
+      </div>
+      <div class="team-link" onclick="showToast('Opening Vivek Kumar profile…')">
+        <div class="team-link-avatar">VK</div>
+        <div class="team-link-info">
+          <div class="team-link-name">Vivek Kumar</div>
+          <div class="team-link-role">CISO</div>
+        </div>
+        <span class="team-link-arrow">›</span>
+      </div>
+      <div class="team-link" onclick="showToast('Opening Sarrah Bang profile…')">
+        <div class="team-link-avatar" style="background:#a855f7;">SB</div>
+        <div class="team-link-info">
+          <div class="team-link-name">Sarrah Bang</div>
+          <div class="team-link-role">Global Head of Security</div>
+        </div>
+        <span class="team-link-arrow">›</span>
+      </div>
+      <div class="team-link" onclick="showToast('Opening Richa Pandey profile…')">
+        <div class="team-link-avatar" style="background:#f59e0b;">RP</div>
+        <div class="team-link-info">
+          <div class="team-link-name">Richa Pandey</div>
+          <div class="team-link-role">IAM PAM</div>
+        </div>
+        <span class="team-link-arrow">›</span>
+      </div>
+      <div class="team-link" onclick="showToast('Opening Joseph Frantz profile…')">
+        <div class="team-link-avatar" style="background:#ef4444;">JF</div>
+        <div class="team-link-info">
+          <div class="team-link-name">Joseph Frantz</div>
+          <div class="team-link-role">Global Head of Security Operations</div>
+        </div>
+        <span class="team-link-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- Threat Reports Widget -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">⚠️</span> Threat Reports</div>
+        <span class="see-all" onclick="showToast('Opening all threat reports…')">See all</span>
+      </div>
+      <div class="threat-item" onclick="showToast('Opening Phishing Campaign report…')">
+        <div class="threat-severity high"></div>
+        <div class="threat-info">
+          <div class="threat-name">Phishing Campaign – Finance</div>
+          <div class="threat-date">Feb 12, 2026</div>
+        </div>
+        <div class="threat-badge high">HIGH</div>
+      </div>
+      <div class="threat-item" onclick="showToast('Opening Ransomware variant report…')">
+        <div class="threat-severity high"></div>
+        <div class="threat-info">
+          <div class="threat-name">Ransomware: LockBit Variant</div>
+          <div class="threat-date">Feb 10, 2026</div>
+        </div>
+        <div class="threat-badge high">HIGH</div>
+      </div>
+      <div class="threat-item" onclick="showToast('Opening MFA Bypass report…')">
+        <div class="threat-severity medium"></div>
+        <div class="threat-info">
+          <div class="threat-name">MFA Bypass Attempt</div>
+          <div class="threat-date">Feb 8, 2026</div>
+        </div>
+        <div class="threat-badge medium">MED</div>
+      </div>
+      <div class="threat-item" onclick="showToast('Opening VPN anomaly report…')">
+        <div class="threat-severity low"></div>
+        <div class="threat-info">
+          <div class="threat-name">VPN Login Anomaly</div>
+          <div class="threat-date">Feb 6, 2026</div>
+        </div>
+        <div class="threat-badge low">LOW</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CYBER PILLARS -->
+  <div class="section-heading">🔒 Cyber Pillars</div>
+  <div class="pillars">
+    <div class="pillar-card p1" onclick="showToast('Opening Identity & Access…')">
+      <div class="pillar-emoji">🔑</div>
+      <div class="pillar-name">Identity & Access</div>
+      <div class="pillar-desc">Manage who can access what, when, and how.</div>
+    </div>
+    <div class="pillar-card p2" onclick="showToast('Opening Data Protection…')">
+      <div class="pillar-emoji">🗄️</div>
+      <div class="pillar-name">Data Protection</div>
+      <div class="pillar-desc">Encrypt, classify, and safeguard sensitive data.</div>
+    </div>
+    <div class="pillar-card p3" onclick="showToast('Opening Threat Detection…')">
+      <div class="pillar-emoji">🔭</div>
+      <div class="pillar-name">Threat Detection</div>
+      <div class="pillar-desc">Monitor, detect, and respond to incidents fast.</div>
+    </div>
+    <div class="pillar-card p4" onclick="showToast('Opening Incident Response…')">
+      <div class="pillar-emoji">🚨</div>
+      <div class="pillar-name">Incident Response</div>
+      <div class="pillar-desc">Runbooks and escalation paths for security events.</div>
+    </div>
+    <div class="pillar-card p5" onclick="showToast('Opening Compliance…')">
+      <div class="pillar-emoji">📜</div>
+      <div class="pillar-name">Compliance</div>
+      <div class="pillar-desc">GDPR, ISO 27001, and regulatory requirements.</div>
+    </div>
+    <div class="pillar-card p6" onclick="showToast('Opening Awareness Training…')">
+      <div class="pillar-emoji">🎓</div>
+      <div class="pillar-name">Awareness Training</div>
+      <div class="pillar-desc">Phishing simulations and security courses.</div>
+    </div>
+  </div>
+
+  <!-- NEWS + PREVENTIVE MEASURES -->
+  <div class="grid-2">
+    <!-- News Widget -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">📰</span> News & Announcements</div>
+        <span class="see-all" onclick="showToast('Opening all news…')">See all</span>
+      </div>
+      <div class="news-item">
+        <div class="news-img">🔐</div>
+        <div class="news-body">
+          <div class="news-tag">Best Practice</div>
+          <div class="news-title">Best Practices: Securing Your Home Office Setup</div>
+          <div class="news-date">Feb 11, 2026</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-img">🎉</div>
+        <div class="news-body">
+          <div class="news-tag">Event</div>
+          <div class="news-title">Cyber Offsite Recap – What We Learned</div>
+          <div class="news-date">Feb 7, 2026</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-img">🛡️</div>
+        <div class="news-body">
+          <div class="news-tag">Product Update</div>
+          <div class="news-title">Introducing CyberArk Workforce Password Manager</div>
+          <div class="news-date">Jan 28, 2026</div>
+        </div>
+      </div>
+      <div class="news-item">
+        <div class="news-img">📋</div>
+        <div class="news-body">
+          <div class="news-tag">Policy</div>
+          <div class="news-title">Acceptable Use Policy Updated for 2026</div>
+          <div class="news-date">Jan 15, 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preventive Measures -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">🛡️</span> Preventive Measures</div>
+      </div>
+      <div class="prev-item">
+        <div class="prev-icon blue">🔐</div>
+        <div class="prev-body">
+          <h4>Enable Multi-Factor Authentication</h4>
+          <p>Use MFA on all corporate accounts — especially email, VPN, and cloud apps.</p>
+        </div>
+        <span class="prev-status done">✓ Done</span>
+      </div>
+      <div class="prev-item">
+        <div class="prev-icon green">🔄</div>
+        <div class="prev-body">
+          <h4>Software Patch Status</h4>
+          <p>Ensure OS and applications are updated within 72h of critical patch release.</p>
+        </div>
+        <span class="prev-status done">✓ Done</span>
+      </div>
+      <div class="prev-item">
+        <div class="prev-icon orange">📧</div>
+        <div class="prev-body">
+          <h4>Phishing Simulation Training</h4>
+          <p>Complete the monthly phishing simulation. Your awareness protects the firm.</p>
+        </div>
+        <span class="prev-status todo">⏳ Due</span>
+      </div>
+      <div class="prev-item">
+        <div class="prev-icon red">🗝️</div>
+        <div class="prev-body">
+          <h4>Password Manager Enrollment</h4>
+          <p>All staff must enroll in CyberArk Password Manager by March 1, 2026.</p>
+        </div>
+        <span class="prev-status todo">⏳ Pending</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNOWLEDGE BASE + FAVOURITES -->
+  <div class="section-heading">📚 Knowledge Base</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">🔍</span> Search Articles</div>
+      </div>
+      <div class="kb-search">
+        <input type="text" placeholder="Search knowledge base…" id="kbSearch" oninput="filterKB()">
+        <button class="kb-filter-btn active" id="filterAll" onclick="setFilter('all')">All</button>
+        <button class="kb-filter-btn" id="filterPolicy" onclick="setFilter('policy')">Policy</button>
+        <button class="kb-filter-btn" id="filterGuide" onclick="setFilter('guide')">Guides</button>
+      </div>
+      <div class="kb-filters">
+        <div class="kb-tag active" onclick="toggleTag(this)">Ransomware</div>
+        <div class="kb-tag" onclick="toggleTag(this)">VPN</div>
+        <div class="kb-tag" onclick="toggleTag(this)">MFA</div>
+        <div class="kb-tag" onclick="toggleTag(this)">Phishing</div>
+        <div class="kb-tag" onclick="toggleTag(this)">GDPR</div>
+        <div class="kb-tag" onclick="toggleTag(this)">CyberArk</div>
+      </div>
+      <div id="kbList">
+        <div class="kb-article" data-cat="guide">
+          <div class="kb-article-icon">📕</div>
+          <div class="kb-article-body">
+            <div class="kb-article-title">Ransomware Response Runbook</div>
+            <div class="kb-article-meta">Guide · Updated Feb 2026</div>
+          </div>
+          <button class="kb-article-star starred" onclick="starArticle(this)" title="Bookmarked">★</button>
+        </div>
+        <div class="kb-article" data-cat="policy">
+          <div class="kb-article-icon">📄</div>
+          <div class="kb-article-body">
+            <div class="kb-article-title">Acceptable Use Policy 2026</div>
+            <div class="kb-article-meta">Policy · Updated Jan 2026</div>
+          </div>
+          <button class="kb-article-star starred" onclick="starArticle(this)" title="Bookmarked">★</button>
+        </div>
+        <div class="kb-article" data-cat="guide">
+          <div class="kb-article-icon">🌐</div>
+          <div class="kb-article-body">
+            <div class="kb-article-title">VPN Setup &amp; Troubleshooting Guide</div>
+            <div class="kb-article-meta">Guide · Updated Dec 2025</div>
+          </div>
+          <button class="kb-article-star starred" onclick="starArticle(this)" title="Bookmarked">★</button>
+        </div>
+        <div class="kb-article" data-cat="policy">
+          <div class="kb-article-icon">📋</div>
+          <div class="kb-article-body">
+            <div class="kb-article-title">Data Classification Standards</div>
+            <div class="kb-article-meta">Policy · Updated Nov 2025</div>
+          </div>
+          <button class="kb-article-star" onclick="starArticle(this)" title="Bookmark">☆</button>
+        </div>
+        <div class="kb-article" data-cat="guide">
+          <div class="kb-article-icon">🔑</div>
+          <div class="kb-article-body">
+            <div class="kb-article-title">CyberArk Password Manager – User Guide</div>
+            <div class="kb-article-meta">Guide · Updated Feb 2026</div>
+          </div>
+          <button class="kb-article-star" onclick="starArticle(this)" title="Bookmark">☆</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent & Favourites -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">⭐</span> Recent &amp; Favourites</div>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Your bookmarked &amp; recently visited articles</div>
+      <div class="fav-item" onclick="showToast('Opening Ransomware Runbook…')">
+        <span class="fav-icon">★</span>
+        <span class="fav-label">Ransomware Response Runbook</span>
+        <span class="fav-type">Guide</span>
+      </div>
+      <div class="fav-item" onclick="showToast('Opening Acceptable Use Policy…')">
+        <span class="fav-icon">★</span>
+        <span class="fav-label">Acceptable Use Policy 2026</span>
+        <span class="fav-type">Policy</span>
+      </div>
+      <div class="fav-item" onclick="showToast('Opening VPN Guide…')">
+        <span class="fav-icon">★</span>
+        <span class="fav-label">VPN Setup &amp; Troubleshooting Guide</span>
+        <span class="fav-type">Guide</span>
+      </div>
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">🕐 Recently Visited</div>
+        <div class="fav-item" onclick="showToast('Opening article…')">
+          <span class="fav-icon" style="color:var(--teal)">⏰</span>
+          <span class="fav-label">Phishing Awareness Training Module</span>
+          <span class="fav-type">Training</span>
+        </div>
+        <div class="fav-item" onclick="showToast('Opening article…')">
+          <span class="fav-icon" style="color:var(--teal)">⏰</span>
+          <span class="fav-label">MFA Setup Guide</span>
+          <span class="fav-type">Guide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLES & RESPONSIBILITIES -->
+  <div class="section-heading">👤 Roles &amp; Responsibilities</div>
+  <div class="card" style="margin-bottom:24px;">
+    <div class="role-row">
+      <div class="role-title">All Employees</div>
+      <div class="role-desc">Follow security policies, complete mandatory training, report suspicious activity and incidents immediately.</div>
+      <button class="role-btn" onclick="showToast('Opening Employee responsibilities…')">View Details</button>
+    </div>
+    <div class="role-row">
+      <div class="role-title">IT Administrators</div>
+      <div class="role-desc">Manage system access, apply patches, monitor alerts, and maintain security tooling configurations.</div>
+      <button class="role-btn" onclick="showToast('Opening IT Admin responsibilities…')">View Details</button>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Managers</div>
+      <div class="role-desc">Enforce team compliance, ensure timely onboarding/offboarding, and approve access requests within 48h.</div>
+      <button class="role-btn" onclick="showToast('Opening Manager responsibilities…')">View Details</button>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Data Owners</div>
+      <div class="role-desc">Classify owned data assets, review access quarterly, and ensure data is handled per policy.</div>
+      <button class="role-btn" onclick="showToast('Opening Data Owner responsibilities…')">View Details</button>
+    </div>
+    <div class="role-row">
+      <div class="role-title">Security Team</div>
+      <div class="role-desc">Lead incident response, manage threat intelligence, own policies and awareness campaigns globally.</div>
+      <button class="role-btn" onclick="showToast('Opening Security Team responsibilities…')">View Details</button>
+    </div>
+  </div>
+
+  <!-- CLOCKS & EVENTS -->
+  <div class="section-heading">🕐 Locations &amp; Times</div>
+  <div class="clocks" style="margin-bottom:24px;">
+    <div class="clock-card">
+      <div class="clock-city">🇺🇸 Redmond, WA</div>
+      <div class="clock-time" id="clkRedmond">--:--</div>
+      <div class="clock-date" id="clkRedmondDate"></div>
+    </div>
+    <div class="clock-card">
+      <div class="clock-city">🇸🇬 Singapore</div>
+      <div class="clock-time" id="clkSingapore">--:--</div>
+      <div class="clock-date" id="clkSingaporeDate"></div>
+    </div>
+    <div class="clock-card">
+      <div class="clock-city">🇳🇴 Oslo</div>
+      <div class="clock-time" id="clkOslo">--:--</div>
+      <div class="clock-date" id="clkOsloDate"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FEEDBACK FOOTER -->
+<footer class="feedback-section">
+  <div class="feedback-inner">
+    <h2>Get in Touch / Report an Issue</h2>
+    <p>Select a category below to send feedback, report a bug, or raise a security incident.</p>
+    <div class="feedback-cats">
+      <div class="fb-cat" onclick="selectFeedback(this, 'Report Incident')">
+        <div class="fb-cat-icon">🚨</div>
+        <div class="fb-cat-label">Report Incident</div>
+      </div>
+      <div class="fb-cat" onclick="selectFeedback(this, 'Request Access')">
+        <div class="fb-cat-icon">🔐</div>
+        <div class="fb-cat-label">Request Access</div>
+      </div>
+      <div class="fb-cat" onclick="selectFeedback(this, 'Policy Feedback')">
+        <div class="fb-cat-icon">📋</div>
+        <div class="fb-cat-label">Policy Feedback</div>
+      </div>
+      <div class="fb-cat" onclick="selectFeedback(this, 'Site Bug')">
+        <div class="fb-cat-icon">🐛</div>
+        <div class="fb-cat-label">Site Bug</div>
+      </div>
+      <div class="fb-cat" onclick="selectFeedback(this, 'General')">
+        <div class="fb-cat-icon">💬</div>
+        <div class="fb-cat-label">General</div>
+      </div>
+    </div>
+    <div class="fb-form" id="fbForm">
+      <textarea id="fbTextarea" placeholder="Describe your report or request…"></textarea>
+      <div>
+        <button class="fb-submit" onclick="submitFeedback()">Submit →</button>
+      </div>
+    </div>
+    <div class="fb-footer-links">
+      <a onclick="showToast('Opening Contact Us…')">Contact us</a>
+      <a onclick="showToast('Opening Terms of Use…')">Terms of use</a>
+      <a onclick="showToast('Opening Privacy Policy…')">Privacy policy</a>
+      <a onclick="showToast('Opening Legal…')">Legal</a>
+    </div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3 id="modalTitle">Success!</h3>
+    <p id="modalBody">Your feedback has been submitted. The Information Security team will follow up within 1 business day.</p>
+    <button class="modal-close-btn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+  // ── THEME TOGGLE ──
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeLabel').textContent = isDark ? '🌙' : '☀️';
+  }
+
+  // ── ANNOUNCEMENT ──
+  function closeAnnouncement() {
+    document.getElementById('announcement').style.display = 'none';
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ── MODAL ──
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+  }
+
+  // ── KB FILTER ──
+  let currentFilter = 'all';
+  function setFilter(f) {
+    currentFilter = f;
+    ['all','policy','guide'].forEach(id => {
+      const el = document.getElementById('filter' + id.charAt(0).toUpperCase() + id.slice(1));
+      if (el) el.classList.toggle('active', id === f);
+    });
+    filterKB();
+  }
+  function filterKB() {
+    const q = document.getElementById('kbSearch').value.toLowerCase();
+    document.querySelectorAll('.kb-article').forEach(a => {
+      const cat = a.dataset.cat;
+      const title = a.querySelector('.kb-article-title').textContent.toLowerCase();
+      const matchCat = currentFilter === 'all' || cat === currentFilter;
+      const matchQ = !q || title.includes(q);
+      a.style.display = matchCat && matchQ ? 'flex' : 'none';
+    });
+  }
+
+  // ── KB TAG TOGGLE ──
+  function toggleTag(el) {
+    el.classList.toggle('active');
+  }
+
+  // ── STAR ARTICLE ──
+  function starArticle(btn) {
+    const isStarred = btn.classList.contains('starred');
+    btn.classList.toggle('starred');
+    btn.textContent = isStarred ? '☆' : '★';
+    showToast(isStarred ? 'Removed from favourites' : '⭐ Added to favourites!');
+  }
+
+  // ── FEEDBACK ──
+  let selectedFeedbackCat = '';
+  function selectFeedback(el, cat) {
+    document.querySelectorAll('.fb-cat').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedFeedbackCat = cat;
+    const form = document.getElementById('fbForm');
+    form.classList.add('visible');
+    document.getElementById('fbTextarea').placeholder = `Describe your ${cat.toLowerCase()} in detail…`;
+    document.getElementById('fbTextarea').focus();
+  }
+  function submitFeedback() {
+    const txt = document.getElementById('fbTextarea').value.trim();
+    if (!txt) { showToast('Please enter a description first.'); return; }
+    document.getElementById('modalTitle').textContent = '✅ Submitted!';
+    document.getElementById('modalBody').textContent = `Your "${selectedFeedbackCat}" has been sent to the Information Security team. They'll respond within 1 business day.`;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('fbTextarea').value = '';
+    document.getElementById('fbForm').classList.remove('visible');
+    document.querySelectorAll('.fb-cat').forEach(c => c.classList.remove('selected'));
+  }
+
+  // ── LIVE CLOCKS ──
+  function updateClocks() {
+    const fmt = (tz) => {
+      const d = new Date();
+      const time = d.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+      const date = d.toLocaleDateString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' });
+      return { time, date };
+    };
+    const r = fmt('America/Los_Angeles');
+    const s = fmt('Asia/Singapore');
+    const o = fmt('Europe/Oslo');
+    document.getElementById('clkRedmond').textContent = r.time;
+    document.getElementById('clkRedmondDate').textContent = r.date;
+    document.getElementById('clkSingapore').textContent = s.time;
+    document.getElementById('clkSingaporeDate').textContent = s.date;
+    document.getElementById('clkOslo').textContent = o.time;
+    document.getElementById('clkOsloDate').textContent = o.date;
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+</script>
+</body>
+</html>
